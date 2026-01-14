@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | MacAnalyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-deep: #0b0e14; --sidebar-bg: rgba(13, 17, 23, 0.8); --accent-blue: #6366f1; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-deep); background-image: radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.05) 0%, transparent 40%), radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.05) 0%, transparent 40%), url('https://www.transparenttextures.com/patterns/stardust.png'); color: #e2e8f0; overflow-x: hidden; }
+        .sidebar-glass { background: var(--sidebar-bg); backdrop-filter: blur(20px); border-right: 1px solid rgba(255, 255, 255, 0.05); }
+        .glass-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.08); border-top: 3px solid #6366f1; }
+        .custom-table thead { background: rgba(255, 255, 255, 0.02); }
+        .custom-table tr { border-bottom: 1px solid rgba(255, 255, 255, 0.03); transition: all 0.2s; }
+        .custom-table tr:hover { background: rgba(99, 102, 241, 0.05); }
+        .action-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+       /* 1. Reset the counter at the start of the Table Body */
+
+        .admin-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            transition: all 0.3s;
+        }
+        .admin-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex">
+
+    <nav class="pro-sidebar sidebar-glass w-64 flex-shrink-0 flex flex-col p-6 h-screen sticky top-0">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center font-bold text-white shadow-lg">&lt;/&gt;</div>
+            <h1 class="text-xl font-bold tracking-tight text-white">Admin Panel</h1>
+        </div>
+
+        <div class="flex-grow space-y-2">
+            <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-4 px-2">Management</p>
+            
+            <li id="tab-users" class="menu-item active bg-white/5 text-indigo-400 list-none rounded-xl px-4 py-3 flex items-center gap-3 cursor-pointer transition-all hover:bg-white/10" onclick="switchView('users')">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <span class="text-sm font-medium">User Database</span>
+            </li>
+
+            <li id="tab-admins" class="menu-item text-slate-400 list-none rounded-xl px-4 py-3 flex items-center gap-3 cursor-pointer transition-all hover:bg-white/10" onclick="switchView('admins')">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                <span class="text-sm font-medium">Admin Control</span>
+            </li>
+        </div>
+
+        <div class="mt-auto pt-6 border-t border-white/5">
+            <a th:href="@{/logout}" class="group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 hover:bg-red-500/10 text-red-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+                <span class="text-sm font-medium uppercase tracking-wider">Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <main class="flex-grow p-8 relative">
+        <header class="flex justify-between items-center mb-10">
+            <div>
+                <h2 class="text-3xl font-bold text-white mb-1" id="page-title">System <span class="text-indigo-400">Overview</span></h2>
+                <p class="text-slate-400 text-sm">Manage users, admins, and system security.</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center font-bold text-white shadow-xl shadow-indigo-600/20">A</div>
+        </header>
+
+        <div id="users-section" class="content-view glass-card rounded-[2rem] overflow-hidden animate-fade-in relative">
+    
+    <div class="p-6 border-b border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 bg-white/[0.01]">
+        
+        <div class="flex items-center gap-4">
+            <h3 class="font-bold text-white uppercase tracking-widest text-xs">Registered User List</h3>
+            <span class="text-[10px] bg-indigo-500/10 text-indigo-400 px-3 py-1 rounded-full font-bold" th:text="${users.size()-1} + ' TOTAL USERS'"></span>
+        </div>
+
+        <div class="flex items-center gap-3">
+            
+            <div class="relative group">
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <input type="text" id="userSearchInput" onkeyup="filterTable()" 
+                       class="bg-white/5 border border-white/10 text-slate-300 text-xs rounded-full focus:ring-indigo-500 focus:border-indigo-500 block w-full pl-10 p-2 placeholder-slate-500 transition-all hover:bg-white/10" 
+                       placeholder="Search users...">
+            </div>
+
+            <div class="relative">
+                <button onclick="toggleSortMenu()" class="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold px-4 py-2 rounded-full transition-all">
+                    <span>Sort</span>
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </button>
+                
+                <div id="sortMenu" class="hidden absolute right-0 mt-2 w-40 bg-[#0f172a] border border-white/10 rounded-xl shadow-xl z-50 overflow-hidden backdrop-blur-md">
+                    <a href="#" onclick="sortTable('az')" class="block px-4 py-3 text-xs text-slate-300 hover:bg-indigo-500/20 hover:text-white transition-colors border-b border-white/5">Name (A-Z)</a>
+                    <a href="#" onclick="sortTable('za')" class="block px-4 py-3 text-xs text-slate-300 hover:bg-indigo-500/20 hover:text-white transition-colors border-b border-white/5">Name (Z-A)</a>
+                    <a href="#" onclick="sortTable('scans')" class="block px-4 py-3 text-xs text-slate-300 hover:bg-indigo-500/20 hover:text-white transition-colors">Total Scans</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="overflow-x-auto min-h-[300px]">
+        <table class="w-full text-left custom-table border-collapse" id="userTable">
+            <thead>
+                <tr class="text-slate-500 text-[10px] uppercase font-bold tracking-tighter border-b border-white/5">
+                    <!-- <th class="px-6 py-4">S.No</th> -->
+                    <th class="px-6 py-4">Username</th>
+                    <th class="px-6 py-4">Email</th>
+                    <th class="px-6 py-4">Total Scans</th>
+                    <th class="px-6 py-4 text-center">Manage</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm divide-y divide-white/5">
+                <tr th:each="user, iterStat : ${users}" th:if="${user.role != 'ADMIN'}" class="user-row group hover:bg-white/[0.02] transition-colors">
+                    <!-- <td class="px-6 py-4 text-slate-500 font-mono serial-number" th:text="${iterStat.count}"></td>  -->
+                    
+                    <td class="px-6 py-4 font-bold text-white username-val" th:text="${user.username}">User</td>
+                    
+                    <td class="px-6 py-4 text-slate-400" th:text="${user.email}">email</td>
+                    
+                    <td class="px-6 py-4 text-indigo-400 font-bold scan-val" th:attr="data-scans=${user.totalFilesAnalyzed}" th:text="${user.totalFilesAnalyzed}">0</td>
+                    
+                    <td class="px-6 py-4 text-center">
+                        <a th:href="@{/admin/delete/{id}(id=${user.id})}" class="text-red-400 hover:text-red-300 text-xs font-bold bg-red-500/10 px-3 py-1 rounded hover:bg-red-500/20 transition-all">DELETE</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div id="noResultsMsg" class="hidden text-center py-10 text-slate-500 text-sm">
+            No users found matching your search.
+        </div>
+    </div>
+</div>
+
+        <div id="admins-section" class="content-view hidden glass-card rounded-[2rem] overflow-hidden animate-fade-in">
+            
+            <div class="p-6 border-b border-white/5 flex justify-between items-center bg-white/[0.01]">
+                <div class="flex items-center gap-4">
+                    <h3 class="font-bold text-white uppercase tracking-widest text-xs">Administrative Access</h3>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="toggleAddModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        ADD ADMIN
+                    </button>
+                    <button onclick="toggleRemoveMode()" id="remove-mode-btn" class="bg-red-500/10 hover:bg-red-500 hover:text-white text-red-400 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition border border-red-500/20">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        REMOVE ADMIN
+                    </button>
+                </div>
+            </div>
+
+            <form th:action="@{/admin/bulk-delete}" method="POST" id="adminDeleteForm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left custom-table border-collapse">
+                        <thead>
+                            <tr class="text-slate-500 text-[10px] uppercase font-bold tracking-tighter">
+                                <th class="px-6 py-4 w-10 text-center delete-checkbox hidden">Select</th>
+                                <th class="px-6 py-4">Admin Name</th>
+                                <th class="px-6 py-4">Email</th>
+                                <th class="px-6 py-4">Role Level</th>
+                                <th class="px-6 py-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr th:each="admin : ${users}" th:if="${admin.role == 'ADMIN'}">
+                                <td class="px-6 py-4 text-center delete-checkbox hidden">
+                                    <input type="checkbox" name="adminIds" th:value="${admin.id}" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-indigo-600 focus:ring-offset-0">
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xs">A</div>
+                                        <span class="font-bold text-white" th:text="${admin.username}">AdminName</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-slate-400" th:text="${admin.email}">admin@mac.com</td>
+                                <td class="px-6 py-4">
+                                    <span class="bg-indigo-500/10 text-indigo-300 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wide">SUPER ADMIN</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                                        <span class="text-emerald-500 text-xs font-bold">Active</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div id="delete-actions" class="hidden p-4 bg-red-500/10 border-t border-red-500/20 flex justify-end gap-3">
+                    <span class="text-xs text-red-300 self-center mr-auto font-bold animate-pulse">⚠️ Warning: Selected admins will be permanently removed.</span>
+                    <button type="button" onclick="toggleRemoveMode()" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-white/10">CANCEL</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg text-xs font-bold bg-red-500 text-white hover:bg-red-600 shadow-lg shadow-red-500/20">CONFIRM DELETE</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="addAdminModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center">
+            <div class="glass-card w-full max-w-md p-8 rounded-3xl border border-indigo-500/30 shadow-2xl transform transition-all scale-100">
+                <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white text-sm">+</span>
+                    Add New Admin
+                </h3>
+                
+                <form th:action="@{/admin/create}" method="POST" class="space-y-4">
+                    <div>
+                        <label class="text-[10px] uppercase font-bold text-slate-400">Username</label>
+                        <input type="text" name="username" required class="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:border-indigo-500 focus:outline-none mt-1">
+                    </div>
+                    <div>
+                        <label class="text-[10px] uppercase font-bold text-slate-400">Password</label>
+                        <input type="password" name="password" required class="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:border-indigo-500 focus:outline-none mt-1">
+                    </div>
+                    <div>
+                        <label class="text-[10px] uppercase font-bold text-slate-400">Access Level</label>
+                        <select name="role" class="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:border-indigo-500 focus:outline-none mt-1">
+                            <option value="ADMIN">Full Administrator</option>
+                            <option value="MODERATOR">Moderator (View Only)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex gap-3 mt-8">
+                        <button type="button" onclick="toggleAddModal()" class="w-1/3 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs">CANCEL</button>
+                        <button type="submit" class="w-2/3 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/20">CREATE ADMIN</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // 1. SWITCH TABS (User DB <-> Admin Control)
+        function switchView(viewName) {
+            // Hide all sections
+            document.querySelectorAll('.content-view').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.menu-item').forEach(el => {
+                el.classList.remove('active', 'bg-white/5', 'text-indigo-400');
+                el.classList.add('text-slate-400');
+            });
+
+            // Show selected section
+            document.getElementById(viewName + '-section').classList.remove('hidden');
+            
+            // Highlight sidebar item
+            const activeTab = document.getElementById('tab-' + viewName);
+            activeTab.classList.add('active', 'bg-white/5', 'text-indigo-400');
+            activeTab.classList.remove('text-slate-400');
+        }
+
+        // 2. TOGGLE ADD ADMIN MODAL
+        function toggleAddModal() {
+            const modal = document.getElementById('addAdminModal');
+            modal.classList.toggle('hidden');
+        }
+
+        // 3. TOGGLE REMOVE ADMIN MODE (Checkboxes)
+        function toggleRemoveMode() {
+            const checkboxes = document.querySelectorAll('.delete-checkbox');
+            const actionDiv = document.getElementById('delete-actions');
+            const btn = document.getElementById('remove-mode-btn');
+
+            checkboxes.forEach(box => box.classList.toggle('hidden'));
+            actionDiv.classList.toggle('hidden');
+
+            // Visual feedback on button
+            if (actionDiv.classList.contains('hidden')) {
+                btn.classList.remove('bg-red-500', 'text-white');
+                btn.classList.add('bg-red-500/10', 'text-red-400');
+            } else {
+                btn.classList.add('bg-red-500', 'text-white');
+                btn.classList.remove('bg-red-500/10', 'text-red-400');
+            }
+        }
+        // 1. Toggle Sort Dropdown
+        function toggleSortMenu() {
+            const menu = document.getElementById('sortMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Close dropdown if clicked outside
+        window.addEventListener('click', function(e) {
+            const btn = document.querySelector('button[onclick="toggleSortMenu()"]');
+            const menu = document.getElementById('sortMenu');
+            if (!btn.contains(e.target) && !menu.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        // 2. Search Function
+        function filterTable() {
+            const input = document.getElementById('userSearchInput');
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById('userTable');
+            const tr = table.getElementsByTagName('tr');
+            let hasResults = false;
+
+            // Start from i=1 to skip the header row
+            for (let i = 1; i < tr.length; i++) {
+                const usernameTd = tr[i].getElementsByTagName("td")[1]; // Username column
+                const emailTd = tr[i].getElementsByTagName("td")[2];    // Email column
+                
+                if (usernameTd || emailTd) {
+                    const txtValueName = usernameTd.textContent || usernameTd.innerText;
+                    const txtValueEmail = emailTd.textContent || emailTd.innerText;
+                    
+                    if (txtValueName.toUpperCase().indexOf(filter) > -1 || txtValueEmail.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                        hasResults = true;
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+            
+            // Show/Hide "No Results" message
+            document.getElementById('noResultsMsg').classList.toggle('hidden', hasResults);
+        }
+
+        // 3. Sort Function
+        function sortTable(type) {
+            const table = document.getElementById("userTable");
+            const tbody = table.querySelector("tbody");
+            const rows = Array.from(tbody.querySelectorAll("tr"));
+
+            rows.sort((a, b) => {
+                const nameA = a.querySelector(".username-val").innerText.toLowerCase();
+                const nameB = b.querySelector(".username-val").innerText.toLowerCase();
+                
+                // Get scan count from data attribute (safer for numbers) or text
+                const scanA = parseInt(a.querySelector(".scan-val").getAttribute("data-scans") || "0");
+                const scanB = parseInt(b.querySelector(".scan-val").getAttribute("data-scans") || "0");
+
+                if (type === 'az') {
+                    return nameA.localeCompare(nameB);
+                } else if (type === 'za') {
+                    return nameB.localeCompare(nameA);
+                } else if (type === 'scans') {
+                    return scanB - scanA; // Descending order (Highest scans first)
+                }
+            });
+
+            // Re-append rows in new order
+            rows.forEach(row => tbody.appendChild(row));
+            
+            // Hide menu after selection
+            document.getElementById('sortMenu').classList.add('hidden');
+            
+            // Optional: Update Serial Numbers after sort
+            updateSerialNumbers();
+        }
+
+        function updateSerialNumbers() {
+            const rows = document.querySelectorAll(".user-row");
+            let count = 0;
+            rows.forEach(row => {
+                if(row.style.display !== 'none') {
+                    count++;
+                    row.querySelector(".serial-number").innerText = count;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+<!-- </html> -->

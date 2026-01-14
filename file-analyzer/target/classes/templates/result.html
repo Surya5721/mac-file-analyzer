@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Analysis Report | MacAnalyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            background-color: #020617;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #f8fafc;
+            background-image: radial-gradient(circle at top right, #1e293b, #020617);
+            overflow-x: hidden;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1);
+            width: 100%;
+        }
+
+        .individual-report {
+            min-width: 100%;
+            flex-shrink: 0;
+            padding: 0 1rem;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-box {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .neon-glow {
+            color: #60a5fa;
+            text-shadow: 0 0 15px rgba(96, 165, 250, 0.6);
+        }
+
+        .score-ring {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(#3b82f6 calc(var(--score) * 1%), #1e293b 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-inner {
+            width: 100px;
+            height: 100px;
+            background: #020617;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body class="min-h-screen p-4 md:p-12">
+
+    <div class="max-w-6xl mx-auto">
+        <div class="flex justify-center mb-8 space-x-2" id="nav-dots"></div>
+
+        <div class="overflow-hidden">
+            <div class="slider-wrapper" id="report-slider">
+                <div th:each="fileResult : ${allResults}" class="individual-report">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
+                        <div>
+                            <h1 class="text-4xl font-extrabold tracking-tight mb-2">
+                                Analysis <span class="neon-glow">Report</span>
+                            </h1>
+                            <p class="text-slate-400">Processing file:
+                                <span class="text-blue-300 font-mono" th:text="${fileResult.fileName}">file.java</span>
+                            </p>
+                        </div>
+                        <div class="score-ring" th:style="'--score: ' + ${fileResult.score}">
+                            <div class="score-inner">
+                                <span class="text-3xl font-bold text-white" th:text="${fileResult.score}">0</span>
+                                <span class="text-[10px] uppercase tracking-widest text-blue-400">Score</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
+                        <div class="stat-box p-6 rounded-3xl text-center">
+                            <p class="text-slate-500 text-xs uppercase tracking-widest mb-2">LOC</p>
+                            <h2 class="text-3xl font-bold text-white" th:text="${fileResult.loc}">0</h2>
+                        </div>
+                        <div class="stat-box p-6 rounded-3xl text-center">
+                            <p class="text-slate-500 text-xs uppercase tracking-widest mb-2">Blank</p>
+                            <h2 class="text-3xl font-bold text-slate-300" th:text="${fileResult.blank}">0</h2>
+                        </div>
+                        <div class="stat-box p-6 rounded-3xl text-center">
+                            <p class="text-slate-500 text-xs uppercase tracking-widest mb-2">Comments</p>
+                            <h2 class="text-3xl font-bold text-green-400" th:text="${fileResult.comment}">0</h2>
+                        </div>
+                        <div class="stat-box p-6 rounded-3xl text-center">
+                            <p class="text-slate-500 text-xs uppercase tracking-widest mb-2">Methods</p>
+                            <h2 class="text-3xl font-bold text-blue-400" th:text="${fileResult.methods}">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+                        <div class="glass-card p-4 rounded-2xl flex justify-between">
+                            <span class="text-slate-400 text-sm">Variables</span>
+                            <span class="font-bold neon-glow" th:text="${fileResult.variables}">0</span>
+                        </div>
+                        <div class="glass-card p-4 rounded-2xl flex justify-between">
+                            <span class="text-slate-400 text-sm">If-Stats</span>
+                            <span class="font-bold neon-glow" th:text="${fileResult.ifs}">0</span>
+                        </div>
+                        <div class="glass-card p-4 rounded-2xl flex justify-between">
+                            <span class="text-slate-400 text-sm">Loops</span>
+                            <span class="font-bold neon-glow" th:text="${fileResult.loops}">0</span>
+                        </div>
+                        <div class="glass-card p-4 rounded-2xl flex justify-between">
+                            <span class="text-slate-400 text-sm">Switches</span>
+                            <span class="font-bold neon-glow" th:text="${fileResult.switches}">0</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-[2rem] border-l-4 border-l-blue-500 mb-10">
+                        <h2 class="text-xl font-bold mb-4">Optimization Suggestion</h2>
+                        <p class="text-slate-300 leading-relaxed italic" th:text="${fileResult.suggestion}">Analyzing...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-12 space-y-6">
+    
+    <div class="flex items-center justify-between bg-slate-900/40 backdrop-blur-xl border border-white/10 p-2 rounded-2xl max-w-sm mx-auto shadow-2xl">
+        <button onclick="moveSlide(-1)" class="p-4 rounded-xl hover:bg-blue-500/10 text-slate-400 hover:text-blue-400 transition-all group">
+            <svg class="w-6 h-6 transform group-active:-translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+        </button>
+
+        <div class="flex flex-col items-center">
+            <span class="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Analysis Progress</span>
+            <span id="file-counter" class="text-sm font-mono font-bold text-blue-400">File 1 of 1</span>
+        </div>
+
+        <button onclick="moveSlide(1)" class="p-4 rounded-xl hover:bg-blue-500/10 text-slate-400 hover:text-blue-400 transition-all group">
+            <svg class="w-6 h-6 transform group-active:translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </button>
+    </div>
+
+    <div class="flex flex-col md:flex-row items-center justify-center gap-4">
+        <a href="/dashboard" class="group flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-transparent border border-slate-700 text-slate-300 font-semibold hover:bg-slate-800 transition-all w-full md:w-auto">
+            New Scan
+        </a>
+
+        <button onclick="downloadPDF()" class="group flex items-center justify-center gap-3 px-10 py-4 rounded-2xl bg-blue-600 text-white font-bold hover:bg-blue-500 transition-all shadow-lg shadow-blue-500/20 w-full md:w-auto">
+            Download Results
+        </button>
+    </div>
+</div>
+    </div>
+
+   <script>
+    // 1. Initialize Variables
+    let currentSlide = 0;
+    const slider = document.getElementById('report-slider');
+    const dotsContainer = document.getElementById('nav-dots');
+    const slides = slider.children;
+    let autoSlideTimer;
+
+    // 2. UI Update Function
+    function updateUI() {
+        if (!slides || slides.length === 0) return;
+        
+        // Slide the container
+        slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+        // Update dots appearance
+        if (dotsContainer) {
+            const dots = dotsContainer.children;
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].className = `h-2 w-2 rounded-full transition-all duration-500 ${i === currentSlide ? 'bg-blue-500 w-8' : 'bg-slate-700'}`;
+            }
+        }
+    }
+
+    // 3. Navigation Function (Manual)
+    function moveSlide(step) {
+        if (!slides || slides.length <= 1) return;
+        currentSlide = (currentSlide + step + slides.length) % slides.length;
+        updateUI();
+        resetTimer(); // Reset auto-slide when user clicks a button
+    }
+
+    // 4. PDF Download Function
+    function downloadPDF() {
+        // We capture the slider element
+        const element = document.getElementById('report-slider'); 
+        const options = {
+            margin:       0.5,
+            filename:     'MacAnalyzer_Report.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, backgroundColor: '#020617' }, 
+            jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+
+        // English: Check if library exists before running
+        // Tamil: லைப்ரரி சரியாக இணைக்கப்பட்டுள்ளதா என சரிபார்த்து டவுன்லோட் செய்யும்
+        if (typeof html2pdf !== 'undefined') {
+            html2pdf().set(options).from(element).save();
+        } else {
+            alert("PDF Library not loaded. Please check your internet connection.");
+        }
+    }
+
+    // 5. Timer Management
+    function resetTimer() {
+        clearInterval(autoSlideTimer);
+        autoSlideTimer = setInterval(() => moveSlide(1), 7000);
+    }
+
+    // 6. Execution on Page Load
+    document.addEventListener('DOMContentLoaded', () => {
+        if (!slider) return;
+
+        // Create Dots dynamically
+        if (dotsContainer) {
+            for (let i = 0; i < slides.length; i++) {
+                const dot = document.createElement('div');
+                dot.className = `h-2 w-2 rounded-full transition-all duration-500 ${i === 0 ? 'bg-blue-500 w-8' : 'bg-slate-700'}`;
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        // Start Auto-Slide
+        resetTimer();
+    });
+</script>
+</body>
+
+</html>

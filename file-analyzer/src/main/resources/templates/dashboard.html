@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Dashboard | MacAnalyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0b0e14;
+            --sidebar-bg: rgba(13, 17, 23, 0.8);
+            --card-glass: rgba(255, 255, 255, 0.03);
+            --accent-blue: #6366f1;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-deep); 
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.05) 0%, transparent 40%),
+                url('https://www.transparenttextures.com/patterns/stardust.png'); 
+            color: #e2e8f0; 
+            overflow-x: hidden; 
+        }
+
+        .sidebar-glass {
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .menu-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .menu-item.active {
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.1) 0%, transparent 100%);
+            color: #fff;
+        }
+
+        .menu-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            height: 60%;
+            width: 4px;
+            background: var(--accent-blue);
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 0 10px var(--accent-blue);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .card-blue { border-top: 3px solid #6366f1; }
+        .card-red { border-top: 3px solid #ef4444; }
+        .card-gold { border-top: 3px solid #f59e0b; }
+
+        .content-section { display: none; animation: slideIn 0.4s ease-out; }
+        .content-section.active { display: block; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .search-bar {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        .custom-table tr {
+            transition: background 0.2s;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .custom-table tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .health-glow {
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex">
+
+    <nav class="pro-sidebar sidebar-glass w-64 flex-shrink-0 flex flex-col p-6 h-screen sticky top-0">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">&lt;/&gt;</div>
+            <h1 class="text-xl font-bold tracking-tight text-white">CodeAnalyzer</h1>
+        </div>
+
+        <div class="flex-grow space-y-1">
+            <p class="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-4 px-2">Main Menu</p>
+            <li class="menu-item active list-none rounded-xl px-4 py-3 flex items-center gap-3 cursor-pointer" onclick="switchTab('analyze', this)">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                <span class="text-sm font-medium">Dashboard</span>
+            </li>
+            <li class="menu-item list-none rounded-xl px-4 py-3 flex items-center gap-3 cursor-pointer" onclick="switchTab('reports', this)">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span class="text-sm font-medium">Reports</span>
+            </li>
+            <li class="menu-item list-none rounded-xl px-4 py-3 flex items-center gap-3 cursor-pointer" onclick="switchTab('history', this)">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-sm font-medium">Activity Log</span>
+            </li>
+            <li class="menu-item list-none rounded-xl px-4 py-3 flex items-center gap-3 cursor-pointer" onclick="switchTab('favorites', this)">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                <span class="text-sm font-medium">Bookmarks</span>
+            </li>
+        </div>
+
+        <div class="mt-auto pt-6 border-t border-white/5 space-y-4 relative">
+            <div id="user-detail-card" class="hidden absolute bottom-24 left-4 right-4 p-4 bg-slate-900/95 backdrop-blur-xl border border-indigo-500/30 rounded-2xl shadow-2xl z-50">
+                <div class="space-y-3">
+                    <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-widest border-b border-white/5 pb-2">Profile</p>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-300" th:text="${username}">User</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] text-slate-400 truncate" th:text="${session.loggedInUser.email}">email@example.com</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] text-indigo-400 font-bold" th:text="${session.loggedInUser.role}">USER</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-white/5 rounded-2xl border border-white/5 cursor-pointer hover:bg-white/10 transition-all active:scale-95" onclick="toggleProfile()">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400 font-bold border border-indigo-500/30" th:text="${#strings.substring(username,0,1)}">U</div>
+                    <div class="flex-grow overflow-hidden">
+                        <p class="text-sm font-bold text-white truncate" th:text="${username}">User</p>
+                        <p class="text-[9px] text-slate-500">Tap for details</p>
+                    </div>
+                    <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" stroke-width="2" /></svg>
+                </div>
+            </div>
+
+            <li class="list-none">
+                <a th:href="@{/logout}" class="group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 hover:bg-red-500/10 text-red-400 hover:text-red-300">
+                    <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+                    <span class="text-sm font-medium uppercase tracking-wider">Logout</span>
+                </a>
+            </li>
+        </div>
+    </nav>
+
+    <main class="flex-grow p-8">
+        <header class="flex justify-between items-center mb-8">
+            <div class="relative w-96">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </span>
+                <input type="text" placeholder="Search for files or reports..." class="search-bar w-full pl-10 pr-4 py-2 rounded-xl text-sm focus:outline-none focus:border-indigo-500 transition-all text-slate-200">
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-slate-400 relative">
+                    <div class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-slate-800"></div>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                </div>
+            </div>
+        </header>
+
+        <div class="mb-10">
+            <h2 class="text-3xl font-bold text-white mb-2">Welcome back, <span th:text="${username}" class="text-indigo-400">John</span>!</h2>
+            <p class="text-slate-400 text-sm">Analyze your code and improve your project's health.</p>
+        </div>
+
+        <div id="analyze-section" class="content-section active w-full space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="stat-card p-6 rounded-3xl bg-green-500/5 health-glow flex items-center justify-between col-span-1 md:col-span-2">
+                    <div>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">System Integrity</p>
+                        <h4 class="text-xl font-bold text-green-400">Stable & Protected</h4>
+                    </div>
+                    <div class="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-width="2"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card p-6 rounded-3xl bg-blue-500/5 col-span-1 md:col-span-2">
+                    <p class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-3">Vulnerability Spread</p>
+                    <div class="flex gap-2 items-center">
+                        <div class="h-1.5 rounded-full bg-red-500 w-[15%]"></div>
+                        <div class="h-1.5 rounded-full bg-amber-500 w-[25%]"></div>
+                        <div class="h-1.5 rounded-full bg-indigo-500 w-[60%]"></div>
+                    </div>
+                    <div class="flex justify-between mt-2">
+                        <span class="text-[9px] text-slate-500">Critical (15%)</span>
+                        <span class="text-[9px] text-slate-500">Warning (25%)</span>
+                        <span class="text-[9px] text-slate-500">Optimized (60%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="stat-card card-blue p-6 rounded-3xl">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-indigo-500/10 rounded-2xl text-indigo-400">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <span class="text-[10px] font-bold text-indigo-400 bg-indigo-400/10 px-2 py-1 rounded-lg">+12.5%</span>
+                    </div>
+                    <p class="text-slate-500 text-xs font-bold uppercase mb-1">Files Analyzed</p>
+                    <h3 class="text-2xl font-bold text-white" th:text="${totalFilesAnalyzed}">1,240</h3>
+                </div>
+                <div class="stat-card card-red p-6 rounded-3xl">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-red-500/10 rounded-2xl text-red-400">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        </div>
+                        <span class="text-[10px] font-bold text-red-400 bg-red-400/10 px-2 py-1 rounded-lg">High Risk</span>
+                    </div>
+                    <p class="text-slate-500 text-xs font-bold uppercase mb-1">Issues Detected</p>
+                    <h3 class="text-2xl font-bold text-white">57</h3>
+                </div>
+                <div class="stat-card card-gold p-6 rounded-3xl">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-3 bg-amber-500/10 rounded-2xl text-amber-400">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </div>
+                        <span class="text-[10px] font-bold text-amber-400 bg-amber-400/10 px-2 py-1 rounded-lg">Grade A</span>
+                    </div>
+                    <p class="text-slate-500 text-xs font-bold uppercase mb-1">Complexity Rating</p>
+                    <h3 class="text-2xl font-bold text-white">A+</h3>
+                </div>
+            </div>
+
+            <div class="stat-card p-12 rounded-[2.5rem] max-w-8xl mx-auto text-center relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-600/10 blur-3xl"></div>
+                <div class="relative z-10">
+                    <h2 class="text-3xl font-bold mb-4">Analyze <span class="text-indigo-400">New Code</span></h2>
+                    <p class="text-slate-400 mb-8">Secure your backend with our deep analysis tools.</p>
+                    <form th:action="@{/api/analyzer/upload}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                        <div class="border-2 border-dashed border-slate-800 rounded-3xl p-12 text-center hover:border-indigo-500/50 transition cursor-pointer mb-8 bg-slate-900/30" onclick="document.getElementById('fileInput').click()" id="dropZone">
+                            <div class="w-16 h-16 bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                            </div>
+                            <p class="text-slate-400 font-medium" id="upload-status">Drop Files/Folders here or select below</p>
+                            <div class="flex justify-center gap-4">
+                                <button type="button" onclick="document.getElementById('fileInput').click()" class="px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-bold text-slate-300 hover:bg-indigo-600/20 transition">📄 SELECT FILE / ZIP</button>
+                                <button type="button" onclick="document.getElementById('folderInput').click()" class="px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[10px] font-bold text-slate-300 hover:bg-emerald-600/20 transition">📁 SELECT FOLDER</button>
+                            </div>
+                            <input type="file" name="files" id="fileInput" class="hidden" multiple onchange="updateFileName(this)">
+                            <input type="file" name="files" id="folderInput" class="hidden" webkitdirectory directory multiple onchange="updateFileName(this)">
+                        </div>
+                        <button type="submit" class="w-full py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold tracking-widest transition-all shadow-xl shadow-indigo-600/20 uppercase text-xs">Start Deep Scan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="reports-section" class="content-section w-full">
+            <h2 class="text-2xl font-bold mb-6 text-white">Session <span class="text-indigo-400">Report History</span></h2>
+            <div class="stat-card rounded-3xl overflow-hidden">
+                <table class="w-full text-left custom-table">
+                    <thead class="bg-white/5 text-slate-500 text-[10px] uppercase font-bold tracking-widest">
+                        <tr>
+                            <th class="px-6 py-4">Scan ID</th>
+                            <th class="px-6 py-4">File Name</th>
+                            <th class="px-6 py-4">Vulnerabilities</th>
+                            <th class="px-6 py-4 text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm">
+                        <tr th:each="reportGroup, iter : ${session.allSessionReports}">
+                            <td class="px-6 py-4 text-indigo-400 font-mono" th:text="'#SCN-'+${iter.count}">#SCN-1</td>
+                            <td class="px-6 py-4 font-medium" th:text="${reportGroup[0].fileName}">file.java</td>
+                            <td class="px-6 py-4">
+                                <span class="bg-red-500/10 text-red-400 px-3 py-1 rounded-full text-[10px] font-bold" th:text="${reportGroup.size()} + ' ISSUES FOUND'"></span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <a th:href="@{/api/analyzer/view-report/{id}(id=${iter.index})}" class="text-xs bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-lg font-bold transition">View Detail</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="history-section" class="content-section w-full">
+            <h2 class="text-2xl font-bold mb-6 text-white">Activity <span class="text-indigo-400">Log</span></h2>
+            <div class="stat-card rounded-2xl overflow-hidden">
+                <table class="w-full text-left text-sm custom-table">
+                    <thead class="bg-white/5 text-slate-500 text-[10px] uppercase font-bold tracking-widest">
+                        <tr>
+                            <th class="px-6 py-4">Date</th>
+                            <th class="px-6 py-4">File Name</th>
+                            <th class="px-6 py-4 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5">
+                        <tr th:each="reportGroup : ${session.allSessionReports}">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]"></div>
+                                    <span class="text-slate-400 text-xs font-mono" th:text="${reportGroup[0].analysisDate}">Date</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-slate-200" th:text="${reportGroup[0].fileName}">File</td>
+                            <td class="px-6 py-4 text-right"><span class="text-indigo-400 text-[10px] font-bold">ANALYSIS COMPLETE</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="favorites-section" class="content-section w-full">
+            <h2 class="text-2xl font-bold mb-6 text-white">Saved <span class="text-amber-400">Bookmarks</span></h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div th:each="fav : ${favoritesList}" class="stat-card p-5 rounded-2xl flex justify-between items-center group">
+                    <div>
+                        <p class="text-sm font-bold text-white" th:text="${fav.fileName}">script.py</p>
+                        <p class="text-[10px] text-slate-500" th:text="'Saved on ' + ${fav.analysisDate}"></p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <span class="block text-amber-400 font-bold text-lg" th:text="${fav.score}">88</span>
+                            <span class="text-[8px] text-slate-600 uppercase">Score</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function switchTab(id, el) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id + '-section').classList.add('active');
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function toggleProfile() {
+            const card = document.getElementById('user-detail-card');
+            card.classList.toggle('hidden');
+        }
+
+        window.onclick = function (event) {
+            const card = document.getElementById('user-detail-card');
+            if (!event.target.closest('.cursor-pointer') && !event.target.closest('#user-detail-card')) {
+                card.classList.add('hidden');
+            }
+        }
+
+        // Single Combined Function to handle file updates
+        function updateFileName(input) {
+            const statusText = document.getElementById('upload-status');
+            const dropZone = document.getElementById('dropZone');
+
+            if (input.files.length > 0) {
+                let fileCount = input.files.length;
+                let mainFile = input.files[0].name;
+
+                if (fileCount > 1) {
+                    statusText.innerText = `✅ Selected: ${mainFile} (+${fileCount - 1} more)`;
+                } else {
+                    statusText.innerText = `✅ Selected: ${mainFile}`;
+                }
+
+                statusText.classList.remove('text-slate-400');
+                statusText.classList.add('text-indigo-400');
+                dropZone.style.borderColor = "#6366f1";
+            }
+        }
+    </script>
+</body>
+</html>

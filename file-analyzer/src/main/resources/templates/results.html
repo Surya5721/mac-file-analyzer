@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Analysis Report | MacAnalyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #020617; font-family: 'Plus Jakarta Sans', sans-serif; color: #f8fafc; background-image: radial-gradient(circle at top right, #1e293b, #020617); overflow-x: hidden; }
+        .slider-wrapper { display: flex; transition: transform 0.8s cubic-bezier(0.7, 0, 0.3, 1); width: 100%; }
+        .individual-report { min-width: 100%; flex-shrink: 0; padding: 0 1rem; }
+        .glass-card { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .stat-box { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(59, 130, 246, 0.1); transition: all 0.3s ease; }
+        .stat-box:hover { border-color: #3b82f6; background: rgba(59, 130, 246, 0.1); }
+        .neon-glow { color: #60a5fa; text-shadow: 0 0 15px rgba(96, 165, 250, 0.6); }
+        .score-ring { width: 100px; height: 100px; border-radius: 50%; background: conic-gradient(#3b82f6 calc(var(--score) * 1%), #1e293b 0); display: flex; align-items: center; justify-content: center; }
+        .score-inner { width: 85px; height: 85px; background: #020617; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <div class="flex justify-center mb-6 space-x-2" id="nav-dots"></div>
+
+        <div class="overflow-hidden">
+            <div class="slider-wrapper" id="report-slider">
+                <div th:each="fileResult, iter : ${allResults}" class="individual-report" th:id="'report-' + ${iter.index}">
+                    <div class="glass-card p-6 md:p-10 rounded-[2.5rem] shadow-2xl border border-white/5">
+                        
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-6">
+                            <div>
+                                <span class="px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 text-xs font-bold uppercase tracking-widest mb-3 inline-block">Analysis Result</span>
+                                <h1 class="text-3xl font-extrabold tracking-tight" th:text="${fileResult.fileName}">filename.java</h1>
+                                <p class="text-slate-500 text-sm mt-1">Language Detected: <span class="text-blue-300" th:text="${fileResult.language}">Java</span></p>
+                            </div>
+                            <div class="flex items-center gap-6">
+                                <button th:onclick="'downloadSinglePDF(' + ${iter.index} + ')'" class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition text-sm font-semibold">
+                                    📥 Download This File
+                                </button>
+                                <div class="score-ring" th:style="'--score: ' + ${fileResult.score}">
+                                    <div class="score-inner">
+                                        <span class="text-2xl font-bold text-white" th:text="${fileResult.score}">0</span>
+                                        <span class="text-[8px] uppercase tracking-widest text-blue-400">Health</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                            
+                            <div class="stat-box p-4 rounded-2xl">
+                                <p class="text-slate-500 text-[10px] uppercase font-bold mb-2">File Metadata</p>
+                                <p class="text-sm text-slate-300">Size: <span th:text="${fileResult.fileSize}">0KB</span></p>
+                                <p class="text-sm text-slate-300">Path: <span class="truncate block" th:text="${fileResult.filePath}">/root</span></p>
+                            </div>
+
+                            <div class="stat-box p-4 rounded-2xl flex justify-between items-center">
+                                <span class="text-slate-500 text-[10px] uppercase font-bold">Language</span>
+                                <span class="text-blue-400 font-bold" th:text="${fileResult.language}">Java</span>
+                            </div>
+
+                            <div class="stat-box p-4 rounded-2xl flex justify-between items-center">
+                                <span class="text-slate-500 text-[10px] uppercase font-bold">Lines of Code</span>
+                                <span class="text-white font-bold" th:text="${fileResult.loc}">0</span>
+                            </div>
+
+                            <div class="stat-box p-4 rounded-2xl flex justify-between items-center">
+                                <span class="text-slate-500 text-[10px] uppercase font-bold">Functions/Classes</span>
+                                <span class="text-green-400 font-bold" th:text="${fileResult.methods}">0</span>
+                            </div>
+
+                            <div class="stat-box p-4 rounded-2xl flex justify-between items-center">
+                                <span class="text-slate-500 text-[10px] uppercase font-bold">Complexity Metrics</span>
+                                <span class="text-yellow-400 font-bold" th:text="${fileResult.complexity}">Low</span>
+                            </div>
+
+                            <div class="stat-box p-4 rounded-2xl flex justify-between items-center">
+                                <span class="text-slate-500 text-[10px] uppercase font-bold">Variables & Const</span>
+                                <span class="text-purple-400 font-bold" th:text="${fileResult.variables}">0</span>
+                            </div>
+
+                            <div class="stat-box p-4 rounded-2xl col-span-1 md:col-span-1">
+                                <p class="text-slate-500 text-[10px] uppercase font-bold mb-1">Dependency Analysis</p>
+                                <p class="text-xs text-slate-400 truncate" th:text="${fileResult.dependencies}">None detected</p>
+                            </div>
+
+                            <div class="stat-box p-4 rounded-2xl border-l-2 border-l-blue-500">
+                                <p class="text-slate-500 text-[10px] uppercase font-bold mb-1">Syntax & Style</p>
+                                <p class="text-xs text-slate-300" th:text="${fileResult.styleIssues}">Standard followed</p>
+                            </div>
+
+                            <div class="stat-box p-4 rounded-2xl border-l-2 border-l-red-500">
+                                <p class="text-red-500 text-[10px] uppercase font-bold mb-1">Security Warnings</p>
+                                <p class="text-xs text-slate-300" th:text="${fileResult.securityWarnings}">No vulnerabilities</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-600/5 border border-blue-500/20 p-6 rounded-3xl">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                                <span class="text-xs font-bold text-blue-400 uppercase tracking-widest">Execution Readiness</span>
+                            </div>
+                            <p class="text-slate-300 italic text-sm leading-relaxed" th:text="${fileResult.suggestion}">Expert insights here...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center bg-slate-900/40 p-1 rounded-2xl border border-white/5">
+                <button onclick="moveSlide(-1)" class="p-4 hover:text-blue-400 transition">Prev</button>
+                <span id="file-counter" class="px-6 font-mono text-sm text-blue-400 border-x border-white/5">File 1 of 1</span>
+                <button onclick="moveSlide(1)" class="p-4 hover:text-blue-400 transition">Next</button>
+            </div>
+            
+            <div class="flex gap-4">
+                <a href="/api/analyzer/dashboard" class="px-8 py-4 rounded-2xl border border-slate-700 hover:bg-slate-800 transition font-semibold">New Scan</a>
+                <button onclick="downloadAllPDF()" class="px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-xl shadow-blue-900/20">Download Full Zip</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slider = document.getElementById('report-slider');
+        const slides = slider.children;
+        const counter = document.getElementById('file-counter');
+
+        function updateUI() {
+            slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+            counter.innerText = `File ${currentSlide + 1} of ${slides.length}`;
+            
+            // Update dots
+            const dots = document.getElementById('nav-dots').children;
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].className = `h-1.5 rounded-full transition-all duration-500 ${i === currentSlide ? 'bg-blue-500 w-6' : 'bg-slate-700 w-1.5'}`;
+            }
+        }
+
+        function moveSlide(step) {
+            if (slides.length <= 1) return;
+            currentSlide = (currentSlide + step + slides.length) % slides.length;
+            updateUI();
+        }
+
+        function downloadSinglePDF(index) {
+            const element = document.getElementById(`report-${index}`);
+            const fileName = element.querySelector('h1').innerText;
+            const options = {
+                margin: 0.5,
+                filename: `${fileName}_Analysis.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, backgroundColor: '#020617' },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            html2pdf().set(options).from(element).save();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const dotsContainer = document.getElementById('nav-dots');
+            for (let i = 0; i < slides.length; i++) {
+                const dot = document.createElement('div');
+                dotsContainer.appendChild(dot);
+            }
+            updateUI();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | MacAnalyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #020617;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #f8fafc;
+            background-image: radial-gradient(circle at top right, #1e293b, #020617);
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        /* --- PROFESSIONAL ERROR STYLING --- */
+        .error-text {
+            color: #ff4d4d;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 4px;
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 77, 77, 0.1);
+            border-left: 3px solid #ff4d4d;
+            border-radius: 6px;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        input.error-border {
+            border: 1.5px solid #ff4d4d !important;
+            background-color: rgba(255, 77, 77, 0.02) !important;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* Smooth Transition for UI Elements */
+        .transition-ui {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-6">
+
+<div class="glass-card w-full max-w-lg p-10 rounded-[2.5rem] shadow-2xl transition-ui">
+
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-extrabold">
+            Join <span class="text-blue-400">MacAnalyzer</span>
+        </h1>
+        <p class="text-slate-400 text-sm">Create your security analyst account</p>
+    </div>
+
+    <div th:if="${param.error}" class="mb-4 p-3 bg-red-500/20 border border-red-500 rounded-xl text-red-400 text-xs text-center font-bold">
+        User already exists or Registration failed!
+    </div>
+
+    <form th:action="@{/signup}" method="POST" onsubmit="return validateForm()"
+          class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <div class="md:col-span-2">
+            <div id="userError" class="error-text"></div>
+            <label class="text-xs text-slate-400 ml-2">Username</label>
+            <input type="text" id="username" name="username"
+                   class="w-full px-5 py-3 rounded-xl bg-slate-800 text-white outline-none focus:ring-2 focus:ring-blue-500/50 transition-all border border-transparent">
+        </div>
+
+        <div class="md:col-span-2">
+            <div id="emailError" class="error-text"></div>
+            <label class="text-xs text-slate-400 ml-2">Email</label>
+            <input type="email" id="email" name="email"
+                   class="w-full px-5 py-3 rounded-xl bg-slate-800 text-white outline-none focus:ring-2 focus:ring-blue-500/50 transition-all border border-transparent">
+        </div>
+
+        <div class="space-y-1">
+            <div id="passError" class="error-text"></div>
+            <label class="text-xs text-slate-400 ml-2">Password</label>
+            <div class="relative">
+                <input type="password" id="password" name="password"
+                       class="w-full px-5 py-3 rounded-xl bg-slate-800 text-white outline-none focus:ring-2 focus:ring-blue-500/50 transition-all pr-12 border border-transparent">
+                <button type="button" onclick="togglePassword('password', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-blue-400 transition-colors duration-200">
+                    <svg id="password-eye" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.644C3.483 8.651 7.273 6.5 11.99 6.5c4.72 0 8.508 2.151 11.954 5.178.217.145.217.482 0 .627-3.446 3.027-7.234 5.178-11.954 5.178-4.717 0-8.508-2.151-11.954-5.178z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="space-y-1">
+            <div id="confirmError" class="error-text"></div>
+            <label class="text-xs text-slate-400 ml-2">Confirm Password</label>
+            <div class="relative">
+                <input type="password" id="confirmPassword" name="confirmPassword"
+                       class="w-full px-5 py-3 rounded-xl bg-slate-800 text-white outline-none focus:ring-2 focus:ring-blue-500/50 transition-all pr-12 border border-transparent">
+                <button type="button" onclick="togglePassword('confirmPassword', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-blue-400 transition-colors duration-200">
+                    <svg id="confirmPassword-eye" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.644C3.483 8.651 7.273 6.5 11.99 6.5c4.72 0 8.508 2.151 11.954 5.178.217.145.217.482 0 .627-3.446 3.027-7.234 5.178-11.954 5.178-4.717 0-8.508-2.151-11.954-5.178z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <button type="submit"
+                class="md:col-span-2 mt-4 py-4 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold transition-transform active:scale-95 shadow-lg shadow-blue-900/20">
+            Register Account
+        </button>
+    </form>
+
+    <div class="mt-6 text-center text-sm text-slate-400">
+        Already a member?
+        <a th:href="@{/login}" class="text-blue-400 font-bold hover:underline">Log In</a>
+    </div>
+</div>
+
+<script>
+    // --- Restored & Enhanced Functions ---
+
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const svg = btn.querySelector('svg');
+        
+        if (input.type === "password") {
+            input.type = "text";
+            // Eye-Off Icon
+            svg.innerHTML = `
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+            `;
+        } else {
+            input.type = "password";
+            // Eye-On Icon
+            svg.innerHTML = `
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.644C3.483 8.651 7.273 6.5 11.99 6.5c4.72 0 8.508 2.151 11.954 5.178.217.145.217.482 0 .627-3.446 3.027-7.234 5.178-11.954 5.178-4.717 0-8.508-2.151-11.954-5.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            `;
+        }
+    }
+
+    function hideErrors() {
+        document.querySelectorAll(".error-text").forEach(e => {
+            e.style.display = "none";
+            e.classList.remove("shake");
+        });
+        document.querySelectorAll("input").forEach(i => {
+            i.classList.remove("error-border");
+        });
+    }
+
+    function showError(errorId, inputId, message) {
+        const errorElement = document.getElementById(errorId);
+        const inputElement = document.getElementById(inputId);
+        
+        errorElement.innerText = message;
+        errorElement.style.display = "block";
+        errorElement.classList.add("shake"); 
+        inputElement.classList.add("error-border");
+    }
+
+    function validateForm() {
+        hideErrors();
+        let valid = true; 
+
+        const username = document.getElementById("username").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("confirmPassword").value;
+
+        // 1. Username Validation
+        if (!username) {
+            showError("userError", "username", "Username is required.");
+            valid = false;
+        }
+
+        // 2. Email Validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!email) {
+            showError("emailError", "email", "Official email is required.");
+            valid = false;
+        } else if (!emailRegex.test(email)) {
+            showError("emailError", "email", "Please enter a valid email address.");
+            valid = false;
+        }
+
+        // 3. Password Validation
+        if (!password) {
+            showError("passError", "password", "A password is required.");
+            valid = false;
+        } else if (password.length < 4) {
+            showError("passError", "password", "Password must be at least 4 characters.");
+            valid = false;
+        }
+
+        // 4. Confirm Password Validation
+        if (!confirm) {
+            showError("confirmError", "confirmPassword", "Please confirm your password.");
+            valid = false;
+        } else if (password !== confirm) {
+            showError("confirmError", "confirmPassword", "Passwords do not match!");
+            valid = false;
+        }
+
+        return valid;
+    }
+</script>
+
+</body>
+</html>

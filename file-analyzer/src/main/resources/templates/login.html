@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login | MacAnalyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #020617;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .neon-text {
+            color: #60a5fa;
+            text-shadow: 0 0 10px rgba(96, 165, 250, 0.5);
+        }
+
+        input:focus {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Styling for the eye icon button */
+        .eye-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .eye-toggle:hover {
+            color: #60a5fa;
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center h-screen overflow-hidden">
+    <div class="glass-card p-10 rounded-3xl w-full max-w-md shadow-2xl">
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-white tracking-tighter">
+                <span class="neon-text">LOGIN</span>
+            </h1>
+            <p class="text-slate-400 text-sm mt-2">Security Scanning Suite</p>
+        </div>
+
+        <form th:action="@{/login}" method="POST" class="space-y-6">
+
+            <div th:if="${param.signupSuccess}"
+                class="mb-6 p-4 rounded-2xl bg-green-500/10 border border-green-500/50 text-green-400 text-sm text-center font-semibold">
+                Account created successfully! Please login.
+            </div>
+            <div th:if="${param.error}"
+                class="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/50 text-red-400 text-sm text-center font-semibold">
+                Invalid username or password
+            </div>
+
+            <div class="relative">
+                <input type="text" name="username" placeholder="Username" required
+                    class="w-full px-4 py-4 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none transition-all duration-300 focus:border-blue-500">
+            </div>
+
+            <div class="relative">
+                <input type="password" name="password" id="password" placeholder="Password" required
+                    class="w-full px-4 py-4 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none transition-all duration-300 focus:border-blue-500 pr-12">
+                
+                <button type="button" onclick="togglePasswordVisibility()" class="eye-toggle">
+                    <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.644C3.483 8.651 7.273 6.5 11.99 6.5c4.72 0 8.508 2.151 11.954 5.178.217.145.217.482 0 .627-3.446 3.027-7.234 5.178-11.954 5.178-4.717 0-8.508-2.151-11.954-5.178z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </button>
+            </div>
+
+            <button type="submit"
+                class="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl transition-all duration-300 transform hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(37,99,235,0.5)] active:scale-95">
+                SIGN IN
+            </button>
+        </form>
+
+        <div class="mt-8 pt-6 border-t border-slate-800 text-center">
+            <p class="text-slate-500 text-sm mb-4">New to the platform?</p>
+            <a th:href="@{/signup}"
+                class="inline-block w-full py-3 border border-blue-500/30 text-blue-400 font-semibold rounded-xl transition-all duration-300 hover:bg-blue-500/10 hover:border-blue-500 hover:shadow-[0_0_15px_rgba(59,130,246,0.2)] text-center">
+                CREATE NEW ACCOUNT
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                // Change to Eye-Off SVG
+                eyeIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                `;
+            } else {
+                passwordInput.type = 'password';
+                // Change back to regular Eye SVG
+                eyeIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.644C3.483 8.651 7.273 6.5 11.99 6.5c4.72 0 8.508 2.151 11.954 5.178.217.145.217.482 0 .627-3.446 3.027-7.234 5.178-11.954 5.178-4.717 0-8.508-2.151-11.954-5.178z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                `;
+            }
+        }
+    </script>
+</body>
+
+</html>

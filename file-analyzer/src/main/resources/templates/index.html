@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Java Analyzer | Professional Insights</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Plus+Jakarta+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #020617; 
+            margin: 0; 
+            /* Changed to auto to allow viewing new professional content */
+            overflow-x: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #f8fafc;
+        }
+
+        #video-bg {
+            position: fixed; right: 0; bottom: 0;
+            min-width: 100%; min-height: 100%;
+            z-index: -2; filter: brightness(15%) contrast(140%);
+        }
+
+        /* --- LASER SYSTEM --- */
+        .laser { position: fixed; z-index: -1; opacity: 0.6; pointer-events: none;}
+        .laser-h { width: 100%; height: 2px; background: linear-gradient(90deg, transparent, #3b82f6, #fff, #3b82f6, transparent); box-shadow: 0 0 15px #3b82f6; animation: scan-v 5s ease-in-out infinite; }
+        .laser-v { height: 100%; width: 2px; background: linear-gradient(180deg, transparent, #06b6d4, #fff, #06b6d4, transparent); box-shadow: 0 0 15px #06b6d4; animation: scan-h 7s ease-in-out infinite; }
+        .laser-d { width: 150%; height: 2px; background: linear-gradient(90deg, transparent, #a855f7, #fff, #a855f7, transparent); box-shadow: 0 0 15px #a855f7; transform: rotate(45deg); animation: scan-diag 6s linear infinite; }
+
+        @keyframes scan-v { 0%, 100% { top: 0%; } 50% { top: 100%; } }
+        @keyframes scan-h { 0%, 100% { left: 0%; } 50% { left: 100%; } }
+        @keyframes scan-diag { 0% { top: -50%; left: -50%; } 100% { top: 150%; left: 150%; } }
+
+        .lighting-text {
+            font-family: 'Orbitron', sans-serif;
+            color: #fff;
+            text-shadow: 0 0 5px #fff, 0 0 10px #3b82f6, 0 0 20px rgba(59, 130, 246, 0.5);
+            letter-spacing: 4px;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-5px);
+        }
+
+        .btn-glow {
+            background: #2563eb;
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 40px #3b82f6;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <video autoplay muted loop id="video-bg">
+        <source src="https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-binary-code-screen-14216-large.mp4" type="video/mp4">
+    </video>
+
+    <div class="laser laser-h"></div>
+    <div class="laser laser-v"></div>
+    <div class="laser laser-d"></div>
+
+    <section class="flex flex-col items-center justify-center min-h-screen relative z-10 px-6">
+        <div class="text-center">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 lighting-text">
+                MASTER YOUR CODE
+            </h1>
+            
+            <p class="text-lg md:text-2xl mb-12 text-blue-300 max-w-2xl mx-auto font-light leading-relaxed">
+                Empowering developers with <span class="font-bold text-white">Deep Static Analysis</span>. 
+                Identify vulnerabilities, optimize structures, and secure your Java architecture instantly.
+            </p>
+
+            <div class="flex flex-col md:flex-row gap-6 justify-center items-center">
+                <a href="/login" class="btn-glow px-14 py-5 rounded-full text-xl font-bold text-white tracking-widest uppercase">
+                    Get Started Free
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mt-24 w-full max-w-5xl">
+            <div class="text-center">
+                <h3 class="text-3xl font-bold text-white">99.9%</h3>
+                <p class="text-xs uppercase tracking-widest text-slate-400 mt-2">Accuracy</p>
+            </div>
+            <div class="text-center">
+                <h3 class="text-3xl font-bold text-white">0.4s</h3>
+                <p class="text-xs uppercase tracking-widest text-slate-400 mt-2">Scan Speed</p>
+            </div>
+            <div class="text-center">
+                <h3 class="text-3xl font-bold text-white">15+</h3>
+                <p class="text-xs uppercase tracking-widest text-slate-400 mt-2">Scan Rules</p>
+            </div>
+            <div class="text-center">
+                <h3 class="text-3xl font-bold text-white">Cloud</h3>
+                <p class="text-xs uppercase tracking-widest text-slate-400 mt-2">Architecture</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="relative z-10 py-24 px-6 bg-slate-950/40">
+        <div class="max-w-6xl mx-auto text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold lighting-text mb-4">WHY ANALYZE?</h2>
+            <div class="h-1 w-24 bg-blue-600 mx-auto rounded-full"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            <div class="glass-card p-8 rounded-3xl">
+                <div class="text-blue-500 text-4xl mb-4">🛡️</div>
+                <h3 class="text-xl font-bold mb-3 text-white">Security First</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Automatically detect common security flaws and logical vulnerabilities. Secure your production environment before the first line of code is deployed.
+                </p>
+            </div>
+
+            <div class="glass-card p-8 rounded-3xl">
+                <div class="text-blue-500 text-4xl mb-4">📊</div>
+                <h3 class="text-xl font-bold mb-3 text-white">Quality Metrics</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Track code complexity, nested loops, and naming conventions. Maintain a high-standard codebase that is easy for teams to read and scale.
+                </p>
+            </div>
+
+            <div class="glass-card p-8 rounded-3xl">
+                <div class="text-blue-500 text-4xl mb-4">🚀</div>
+                <h3 class="text-xl font-bold mb-3 text-white">Optimized Logic</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Identify redundant code paths and empty blocks. Streamline your project structure for better performance and reduced execution overhead.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="relative z-10 py-12 px-6 text-center border-t border-white/5">
+        <p class="text-slate-500 text-xs uppercase tracking-[0.4em]">
+            Built for Secure Development &copy; 2026 CodeAnalyzer Systems
+        </p>
+    </footer>
+
+</body>
+</html>

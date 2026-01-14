@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>User History | Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-950 text-white p-12">
+    <div class="max-w-4xl mx-auto">
+        <a th:href="@{/admin/dashboard}" class="text-blue-400 mb-6 inline-block">← Back to Dashboard</a>
+        <h2 class="text-2xl font-bold mb-6">History for: <span th:text="${selectedUser.username}"></span></h2>
+
+        <div class="bg-slate-900 p-8 rounded-3xl border border-white/10">
+            <h3 class="text-yellow-500 font-bold mb-4">⭐ Bookmarked Reports</h3>
+            <table class="w-full text-left text-sm">
+                <tr class="text-slate-500 uppercase text-[10px]">
+                    <th class="pb-4">File Name</th>
+                    <th class="pb-4 text-center">Score</th>
+                    <th class="pb-4">Date</th>
+                </tr>
+                <tr th:each="fav : ${userFavorites}" class="border-t border-white/5">
+                    <td class="py-4" th:text="${fav.fileName}"></td>
+                    <td class="py-4 text-center font-bold text-yellow-500" th:text="${fav.score}"></td>
+                    <td class="py-4 text-slate-400" th:text="${fav.analysisDate}"></td>
+                    <td class="py-4 text-right">
+                        <a th:href="@{/admin/delete-favorite/{id}/{userId}(id=${fav.id}, userId=${selectedUser.id})}"
+                            class="text-red-500 text-[10px] font-bold border border-red-500/20 px-2 py-1 rounded"
+                            onclick="return confirm('Delete this duplicate?')">REMOVE</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(userFavorites)}">
+                    <td colspan="3" class="py-10 text-center text-slate-600 italic">No bookmarks found for this user.
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>
